@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de IMC — As Meninas Superpoderosas</title>
+  <style>
+    :root {
+      /* Tokens base do Design System */
+      --bg-surface: #F8F9FF;
+      --surface-container: #EEF1FF;
+      --outline-variant: #E3BDC3;
+      --outline: #8E6F74;
+      --text-main: #141D26;
+      --text-muted: #5A555C;
+
+      /* Cores das personagens */
+      --blossom: #B0004A;
+      --blossom-bright: #D81B60;
+      --blossom-tint: #FFE6EE;
+
+      --bubbles: #006398;
+      --bubbles-bright: #0273AE;
+      --bubbles-tint: #E7F2FF;
+
+      --buttercup: #00662D;
+      --buttercup-bright: #17813E;
+      --buttercup-tint: #C5FFCA;
+
+      --warning: #B45309;
+      --warning-tint: #FEF3C7;
+
+      /* Tema ativo padrão: Florzinha */
+      --primary: var(--blossom);
+      --primary-tint: var(--blossom-tint);
+    }
+
+    body[data-hero="lindinha"] {
+      --primary: var(--bubbles);
+      --primary-tint: var(--bubbles-tint);
+    }
+
+    body[data-hero="docinho"] {
+      --primary: var(--buttercup);
+      --primary-tint: var(--buttercup-tint);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra tricolor superior */
+    .top-stripe {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 5px;
+      width: 100%;
+    }
+    .top-stripe span:nth-child(1) { background-color: var(--blossom-bright); }
+    .top-stripe span:nth-child(2) { background-color: var(--bubbles-bright); }
+    .top-stripe span:nth-child(3) { background-color: var(--buttercup-bright); }
+
+    .page-wrapper {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 24px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Cabeçalho */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background-color: var(--primary-tint);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .brand-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    /* Seletor de Personagem */
+    .hero-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--outline-variant);
+      border-radius: 999px;
+      background-color: #FFFFFF;
+    }
+
+    .hero-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .hero-btn .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .hero-btn[data-target="florzinha"] .dot { background-color: var(--blossom-bright); }
+    .hero-btn[data-target="lindinha"] .dot { background-color: var(--bubbles-bright); }
+    .hero-btn[data-target="docinho"] .dot { background-color: var(--buttercup-bright); }
+
+    .hero-btn.active[data-target="florzinha"] {
+      background-color: var(--blossom-tint);
+      color: var(--blossom);
+    }
+    .hero-btn.active[data-target="lindinha"] {
+      background-color: var(--bubbles-tint);
+      color: var(--bubbles);
+    }
+    .hero-btn.active[data-target="docinho"] {
+      background-color: var(--buttercup-tint);
+      color: var(--buttercup);
+    }
+
+    /* Grid Principal */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+      margin: auto 0;
+    }
+
+    .card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--outline-variant);
+      border-radius: 20px;
+      padding: 26px;
+    }
+
+    /* Coluna Esquerda: Formulário */
+    .form-card h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .form-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .field-group {
+      margin-bottom: 20px;
+    }
+
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .field-header label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Toggle cm / m */
+    .unit-toggle {
+      display: inline-flex;
+      border: 1px solid var(--outline-variant);
+      border-radius: 999px;
+      padding: 2px;
+      background-color: var(--bg-surface);
+    }
+
+    .unit-btn {
+      border: none;
+      background: transparent;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .unit-btn.active {
+      background-color: var(--surface-container);
+      color: var(--text-main);
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--outline-variant);
+      border-radius: 8px;
+      padding: 0 12px;
+      height: 46px;
+      background-color: #FFFFFF;
+      transition: border-color 0.2s;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--primary);
+    }
+
+    .input-icon {
+      color: var(--outline);
+      display: flex;
+      align-items: center;
+      margin-right: 10px;
+    }
+
+    .input-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text-main);
+      background: transparent;
+    }
+
+    .input-box input::placeholder {
+      color: #A09A9E;
+    }
+
+    /* Remove setas padrão do input number */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .input-unit {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      margin-left: 8px;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      height: 44px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s, background-color 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-secondary {
+      background-color: #FFFFFF;
+      color: var(--text-main);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-surface);
+    }
+
+    /* Coluna Direita */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .result-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--buttercup-tint);
+      color: var(--buttercup);
+    }
+
+    .status-badge .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .imc-display {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .imc-number {
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .imc-unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .imc-message {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-main);
+      margin-bottom: 24px;
+    }
+
+    /* Escala Elemento X */
+    .scale-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .scale-title {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .scale-range {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text-muted);
+    }
+
+    .scale-bar-wrapper {
+      position: relative;
+      padding: 4px 0;
+      margin-bottom: 10px;
+    }
+
+    .scale-segments {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      height: 8px;
+    }
+
+    .scale-segments span {
+      border-radius: 999px;
+      display: block;
+    }
+
+    .seg-abaixo { background-color: var(--bubbles-bright); }
+    .seg-ideal { background-color: var(--buttercup-bright); }
+    .seg-sobrepeso { background-color: var(--warning); }
+    .seg-obesidade { background-color: var(--blossom-bright); }
+
+    .scale-marker {
+      position: absolute;
+      top: 50%;
+      left: 42%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: var(--text-main);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: left 0.35s ease;
+    }
+
+    .scale-labels {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .scale-labels strong {
+      display: block;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .scale-labels span {
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+    }
+
+    /* Sub-cards inferiores */
+    .bottom-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .subcard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .subcard-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .icon-action {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 6px;
+    }
+
+    .icon-action:hover {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+    }
+
+    .heart-icon {
+      color: var(--bubbles-bright);
+      display: flex;
+      align-items: center;
+    }
+
+    .ideal-range-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .ideal-range-note {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    /* Registros Recentes */
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #F1E4E7;
+      font-size: 13px;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .history-item:first-child {
+      padding-top: 0;
+    }
+
+    .history-metrics {
+      color: var(--text-muted);
+    }
+
+    .history-imc {
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--buttercup-bright);
+    }
+
+    .history-empty {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 8px 0;
+    }
+
+    /* Rodapé */
+    footer {
+      margin-top: 48px;
+      padding-top: 16px;
+      border-top: 1px solid #ECE2E5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .formula-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (max-width: 860px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .bottom-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body data-hero="florzinha">
+
+  <!-- Barra superior com as 3 cores -->
+  <div class="top-stripe" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <div class="page-wrapper">
+    <!-- Cabeçalho -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 12c-2-2.67-6-4-7-2s1 5 7 2Z"/>
+            <path d="M12 12c2-2.67 6-4 7-2s-1 5-7 2Z"/>
+            <path d="M12 12l-3 6"/>
+            <path d="M12 12l3 6"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <p class="brand-subtitle">Laboratório de Townsville</p>
+          <h1 class="brand-title">Calculadora de IMC</h1>
+        </div>
+      </div>
+
+      <div class="hero-switcher" role="group" aria-label="Selecionar tema da heroína">
+        <button type="button" class="hero-btn active" data-target="florzinha">
+          <span class="dot"></span> Florzinha
+        </button>
+        <button type="button" class="hero-btn" data-target="lindinha">
+          <span class="dot"></span> Lindinha
+        </button>
+        <button type="button" class="hero-btn" data-target="docinho">
+          <span class="dot"></span> Docinho
+        </button>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="dashboard-grid">
+      <!-- Card Esquerdo: Medição de Energia -->
+      <section class="card form-card">
+        <h2>Medição de Energia</h2>
+        <p class="form-desc">Insira seu peso e altura para calcular o Índice de Massa Corporal.</p>
+
+        <form id="imcForm">
+          <div class="field-group">
+            <div class="field-header">
+              <label for="peso">Peso (kg)</label>
+            </div>
+            <div class="input-box">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <path d="M12 7a4 4 0 0 1 4 4H8a4 4 0 0 1 4-4Z"/>
+                </svg>
+              </span>
+              <input type="number" id="peso" step="0.1" min="1" placeholder="Ex: 62.5" required>
+              <span class="input-unit">kg</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-header">
+              <label for="altura">Altura</label>
+              <div class="unit-toggle" role="group" aria-label="Unidade de altura">
+                <button type="button" class="unit-btn active" data-unit="cm">cm</button>
+                <button type="button" class="unit-btn" data-unit="m">m</button>
+              </div>
+            </div>
+            <div class="input-box">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="7" width="20" height="10" rx="2"/>
+                  <path d="M6 7v4M10 7v3M14 7v4M18 7v3"/>
+                </svg>
+              </span>
+              <input type="number" id="altura" step="0.01" min="0.5" placeholder="Ex: 168" required>
+              <span class="input-unit" id="alturaUnitLabel">cm</span>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button type="submit" class="btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+              </svg>
+              Calcular
+            </button>
+            <button type="button" id="btnLimpar" class="btn-secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+              Limpar
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Coluna Direita -->
+      <div class="right-column">
+        <!-- Card Principal de Resultado -->
+        <section class="card">
+          <div class="result-header">
+            <span class="result-label">Resultado do Laboratório</span>
+            <span class="status-badge" id="statusBadge">
+              <span class="badge-dot"></span>
+              <span id="statusText">Peso Ideal</span>
+            </span>
+          </div>
+
+          <div class="imc-display">
+            <span class="imc-number" id="imcValor">22,1</span>
+            <span class="imc-unit">kg/m²</span>
+          </div>
+
+          <p class="imc-message" id="imcMensagem">
+            Equilíbrio perfeito de açúcar, tempero e tudo que há de bom. Sua energia está pronta para proteger Townsville.
+          </p>
+
+          <div>
+            <div class="scale-header">
+              <span class="scale-title">Escala Elemento X</span>
+              <span class="scale-range" id="escalaFaixa">18,5 - 24,9</span>
+            </div>
+
+            <div class="scale-bar-wrapper">
+              <div class="scale-segments">
+                <span class="seg-abaixo"></span>
+                <span class="seg-ideal"></span>
+                <span class="seg-sobrepeso"></span>
+                <span class="seg-obesidade"></span>
+              </div>
+              <div class="scale-marker" id="scaleMarker"></div>
+            </div>
+
+            <div class="scale-labels">
+              <div>
+                <strong>Abaixo</strong>
+                <span>&lt; 18,5</span>
+              </div>
+              <div>
+                <strong>Ideal</strong>
+                <span>18,5–24,9</span>
+              </div>
+              <div>
+                <strong>Sobrepeso</strong>
+                <span>25–29,9</span>
+              </div>
+              <div>
+                <strong>Obesidade</strong>
+                <span>≥ 30</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sub-cards Inferiores -->
+        <div class="bottom-cards">
+          <!-- Faixa de Peso Ideal -->
+          <section class="card">
+            <div class="subcard-header">
+              <h3>Faixa de Peso Ideal</h3>
+              <span class="heart-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+              </span>
+            </div>
+            <p class="ideal-range-value" id="faixaIdealValor">52,2 – 70,3 kg</p>
+            <p class="ideal-range-note" id="faixaIdealNota">Referência saudável para 168 cm de altura.</p>
+          </section>
+
+          <!-- Registros Recentes -->
+          <section class="card">
+            <div class="subcard-header">
+              <h3>Registros Recentes</h3>
+              <button type="button" id="btnLimparHistorico" class="icon-action" title="Limpar registros recentes" aria-label="Limpar registros recentes">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                  <path d="M10 11v6M14 11v6"/>
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                </svg>
+              </button>
+            </div>
+            <ul class="history-list" id="listaHistorico"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer>
+      <span>Açúcar, tempero e tudo que há de bom · Uso informativo.</span>
+      <span class="formula-text">IMC = peso / altura²</span>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById('imcForm');
+    const pesoInput = document.getElementById('peso');
+    const alturaInput = document.getElementById('altura');
+    const alturaUnitLabel = document.getElementById('alturaUnitLabel');
+    const unitBtns = document.querySelectorAll('.unit-btn');
+    const heroBtns = document.querySelectorAll('.hero-btn');
+    const btnLimpar = document.getElementById('btnLimpar');
+    const btnLimparHistorico = document.getElementById('btnLimparHistorico');
+
+    const imcValorEl = document.getElementById('imcValor');
+    const statusBadgeEl = document.getElementById('statusBadge');
+    const statusTextEl = document.getElementById('statusText');
+    const imcMensagemEl = document.getElementById('imcMensagem');
+    const escalaFaixaEl = document.getElementById('escalaFaixa');
+    const scaleMarkerEl = document.getElementById('scaleMarker');
+    const faixaIdealValorEl = document.getElementById('faixaIdealValor');
+    const faixaIdealNotaEl = document.getElementById('faixaIdealNota');
+    const listaHistoricoEl = document.getElementById('listaHistorico');
+
+    let unidadeAltura = 'cm';
+    let registros = [
+      { peso: 62.5, alturaCm: 168, imc: 22.1, cor: '#17813E' },
+      { peso: 58.0, alturaCm: 165, imc: 21.3, cor: '#17813E' }
+    ];
+
+    function formatarVirgula(num, casas = 1) {
+      return num.toFixed(casas).replace('.', ',');
+    }
+
+    // Troca de tema (Florzinha / Lindinha / Docinho)
+    heroBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        heroBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.body.setAttribute('data-hero', btn.dataset.target);
+      });
+    });
+
+    // Alternar unidade entre cm e m
+    unitBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const novaUnidade = btn.dataset.unit;
+        if (novaUnidade === unidadeAltura) return;
+
+        const valorAtual = parseFloat(alturaInput.value);
+        unidadeAltura = novaUnidade;
+
+        unitBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        alturaUnitLabel.textContent = unidadeAltura;
+
+        if (unidadeAltura === 'cm') {
+          alturaInput.placeholder = 'Ex: 168';
+          if (!isNaN(valorAtual) && valorAtual > 0) {
+            alturaInput.value = Math.round(valorAtual * 100);
+          }
+        } else {
+          alturaInput.placeholder = 'Ex: 1.68';
+          if (!isNaN(valorAtual) && valorAtual > 0) {
+            alturaInput.value = (valorAtual / 100).toFixed(2);
+          }
+        }
+      });
+    });
+
+    function obterDadosClassificacao(imc) {
+      if (imc < 18.5) {
+        return {
+          label: 'Abaixo do Peso',
+          faixa: '< 18,5',
+          bg: '#E7F2FF',
+          cor: '#006398',
+          corTexto: '#0273AE',
+          mensagem: 'Nível de energia abaixo do recomendado. Reforce sua dose de açúcar, tempero e nutrientes para manter Townsville segura.'
+        };
+      } else if (imc < 25) {
+        return {
+          label: 'Peso Ideal',
+          faixa: '18,5 - 24,9',
+          bg: '#C5FFCA',
+          cor: '#00662D',
+          corTexto: '#17813E',
+          mensagem: 'Equilíbrio perfeito de açúcar, tempero e tudo que há de bom. Sua energia está pronta para proteger Townsville.'
+        };
+      } else if (imc < 30) {
+        return {
+          label: 'Sobrepeso',
+          faixa: '25,0 - 29,9',
+          bg: '#FEF3C7',
+          cor: '#B45309',
+          corTexto: '#B45309',
+          mensagem: 'Concentração extra de Elemento X detectada. Pequenos ajustes na rotina ajudam a equilibrar sua energia.'
+        };
+      } else {
+        return {
+          label: 'Obesidade',
+          faixa: '≥ 30,0',
+          bg: '#FFE6EE',
+          cor: '#B0004A',
+          corTexto: '#D81B60',
+          mensagem: 'Alerta no Laboratório de Townsville: o índice está elevado. Considere acompanhamento especializado para cuidar da sua saúde.'
+        };
+      }
+    }
+
+    function calcularPosicaoMarcador(imc) {
+      // Mapeia os 4 quadrantes visuais da barra (0-25%, 25-50%, 50-75%, 75-100%)
+      let pos = 0;
+      if (imc < 18.5) {
+        pos = Math.max(4, (imc / 18.5) * 25);
+      } else if (imc < 25) {
+        pos = 25 + ((imc - 18.5) / 6.5) * 25;
+      } else if (imc < 30) {
+        pos = 50 + ((imc - 25) / 5) * 25;
+      } else {
+        pos = Math.min(96, 75 + ((imc - 30) / 10) * 25);
+      }
+      return `${pos}%`;
+    }
+
+    function renderizarHistorico() {
+      listaHistoricoEl.innerHTML = '';
+      if (registros.length === 0) {
+        listaHistoricoEl.innerHTML = '<li class="history-empty">Nenhum registro recente.</li>';
+        return;
+      }
+
+      registros.slice(0, 3).forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'history-item';
+        li.innerHTML = `
+          <span class="history-metrics">${formatarVirgula(item.peso, 1)} kg · ${item.alturaCm} cm</span>
+          <span class="history-imc" style="color: ${item.cor}">${formatarVirgula(item.imc, 1)}</span>
+        `;
+        listaHistoricoEl.appendChild(li);
+      });
+    }
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      const peso = parseFloat(pesoInput.value);
+      const alturaBruta = parseFloat(alturaInput.value);
+
+      if (isNaN(peso) || isNaN(alturaBruta) || peso <= 0 || alturaBruta <= 0) {
+        return;
+      }
+
+      const alturaMetros = unidadeAltura === 'cm' ? alturaBruta / 100 : alturaBruta;
+      const alturaCm = Math.round(alturaMetros * 100);
+      const imc = peso / (alturaMetros * alturaMetros);
+      const info = obterDadosClassificacao(imc);
+
+      // Atualiza resultado principal
+      imcValorEl.textContent = formatarVirgula(imc, 1);
+      statusTextEl.textContent = info.label;
+      statusBadgeEl.style.backgroundColor = info.bg;
+      statusBadgeEl.style.color = info.cor;
+      imcMensagemEl.textContent = info.mensagem;
+      escalaFaixaEl.textContent = info.faixa;
+      scaleMarkerEl.style.left = calcularPosicaoMarcador(imc);
+
+      // Atualiza faixa de peso ideal
+      const pesoMin = 18.5 * (alturaMetros * alturaMetros);
+      const pesoMax = 24.9 * (alturaMetros * alturaMetros);
+      faixaIdealValorEl.textContent = `${formatarVirgula(pesoMin, 1)} – ${formatarVirgula(pesoMax, 1)} kg`;
+      faixaIdealNotaEl.textContent = `Referência saudável para ${alturaCm} cm de altura.`;
+
+      // Adiciona ao histórico
+      registros.unshift({
+        peso,
+        alturaCm,
+        imc,
+        cor: info.corTexto
+      });
+      renderizarHistorico();
+    });
+
+    // Botão Limpar formulário
+    btnLimpar.addEventListener('click', () => {
+      pesoInput.value = '';
+      alturaInput.value = '';
+      pesoInput.focus();
+    });
+
+    // Botão Lixeira (limpar registros recentes)
+    btnLimparHistorico.addEventListener('click', () => {
+      registros = [];
+      renderizarHistorico();
+    });
+
+    // Inicializa lista
+    renderizarHistorico();
+  </script>
+</body>
+</html>
